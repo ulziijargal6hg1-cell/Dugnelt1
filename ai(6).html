@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дүрслэх Урлаг — Бүтээл Унших Чадварын AI Шинжилгээ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold text-slate-900 truncate">Дүрслэх Урлаг — Бүтээл Унших Чадварын AI Шинжилгээ</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block truncate">Анги нийтийн бүтээл уншсан тэмдэглэлийн нэгтгэл ба зорилгын биелэлтийн үнэлгээ</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="toggleApiModalBtn" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1.5">
+                    <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span>API тохиргоо</span>
+                </button>
+                <button id="demoBtn" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Жишээгээр турших</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+            <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+                <span id="toastIcon">✅</span>
+                <span id="toastMsg">Амжилттай</span>
+            </div>
+        </div>
+
+        <!-- Step 1: Lesson Goal, Context & Image Upload -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-1">1-р алхам</span>
+                    <h2 class="text-lg font-bold text-slate-900">Хичээлийн зорилго ба Сурагчдын тэмдэглэлийн зургийг оруулах</h2>
+                </div>
+                <div class="text-sm font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+                    Оруулсан зураг: <span id="imageCountBadge" class="font-bold text-indigo-600">0</span> / 45
+                </div>
+            </div>
+
+            <!-- Lesson Metadata Inputs -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-6">
+                    <label for="lessonGoal" class="block text-xs font-bold text-indigo-700 uppercase tracking-wider mb-1.5">🎯 Хичээлийн зорилго (Үнэлгээний гол шалгуур)</label>
+                    <input type="text" id="lessonGoal" value='"Монголын уран зургийн хосгүй үнэт нэг бүтээлийг тайлбарлаж тодорхойлох"' class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none transition">
+                </div>
+                <div class="md:col-span-6">
+                    <label for="lessonTopic" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Хичээлийн сэдэв / Бүтээлийн нэр</label>
+                    <input type="text" id="lessonTopic" value='"Азарганы ноцолдоон" (Г. Одон)' placeholder='Жишээ: "Азарганы ноцолдоон" (Г. Одон)' class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                </div>
+                <div class="md:col-span-6">
+                    <label for="classNameInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Анги / Бүлэг</label>
+                    <input type="text" id="classNameInput" value="8а анги" placeholder="Жишээ: 8а анги" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                </div>
+                <div class="md:col-span-6">
+                    <label for="totalStudents" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Нийт сурагчийн тоо</label>
+                    <input type="number" id="totalStudents" value="35" min="1" max="60" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/30 rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-all group">
+                <input type="file" id="fileInput" multiple accept="image/*" class="hidden">
+                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center mx-auto mb-3 text-indigo-600 group-hover:scale-105 transition-transform">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <p class="text-sm sm:text-base font-semibold text-slate-800">Сурагчдын бүтээл уншсан тэмдэглэлийн зургуудыг энд чирж оруулах эсвэл <span class="text-indigo-600 underline">сонгох</span></p>
+                <p class="text-xs text-slate-500 mt-1">45 хүртэлх сурагчийн зургийг нэг дор сонгох боломжтой (JPG, PNG, WEBP). Файлын нэрнээс сурагчийн нэрийг автоматаар танина.</p>
+            </div>
+
+            <!-- Thumbnail Preview Grid -->
+            <div id="previewContainer" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Оруулсан зургууд (Дарж томруулж харна уу)</h3>
+                    <button id="clearImagesBtn" type="button" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition">
+                        Бүх зургийг цэвэрлэх
+                    </button>
+                </div>
+                <div id="thumbnailGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 max-h-72 overflow-y-auto p-1">
+                    <!-- Thumbnails injected via JS -->
+                </div>
+            </div>
+
+            <!-- API Key Warning Banner (Shown if no API key is configured yet) -->
+            <div id="noKeyGuideBox" class="bg-amber-50/90 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-amber-600 text-lg leading-none mt-0.5">🔑</span>
+                    <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                        <strong>Анхаар:</strong> Хамгаалагдсан вэб орчинд бодит зургийг AI-аар уншуулахын тулд үнэгүй <strong>Google Gemini API түлхүүр</strong> оруулах шаардлагатай. Хэрэв түлхүүргүйгээр үр дүнг шууд харах бол баруун дээд буланд байгаа <strong>«Жишээгээр турших»</strong> товчийг дарна уу.
+                    </div>
+                </div>
+                <button id="openApiGuideBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
+                    Түлхүүр оруулах (1 мин)
+                </button>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-t border-slate-100">
+                <p class="text-xs text-slate-500">
+                    💡 Зургуудыг автоматаар шахаж, 4 зургаар багцлан алдаагүй уншина.
+                </p>
+                <button id="analyzeBtn" type="button" disabled class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                    <span>AI-аар ангийн дүн шинжилгээ хийх</span>
+                </button>
+            </div>
+
+            <!-- Error Alert Box -->
+            <div id="errorAlertBox" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-4 space-y-2">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-rose-600 text-lg leading-none mt-0.5">⚠️</span>
+                    <div class="flex-1 space-y-1">
+                        <h4 class="text-sm font-bold text-rose-900">AI шинжилгээ хийх үед алдаа гарлаа</h4>
+                        <p id="errorAlertMessage" class="text-xs sm:text-sm text-rose-800 leading-relaxed"></p>
+                        <div class="pt-1 flex flex-wrap gap-2">
+                            <button type="button" onclick="openApiModal()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                                API түлхүүр шалгах / оруулах
+                            </button>
+                            <button type="button" onclick="loadDemoData()" class="px-3 py-1.5 rounded-lg bg-white border border-rose-300 hover:bg-rose-100 text-rose-800 text-xs font-semibold transition">
+                                Жишээгээр турших горим руу шилжих
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Progress Indicator -->
+            <div id="progressSection" class="hidden bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-indigo-900">
+                    <div class="flex items-center gap-2">
+                        <svg class="animate-spin h-4 w-4 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span id="progressStatusText">Багц 1/1 уншиж байна...</span>
+                    </div>
+                    <span id="progressPercentText">0%</span>
+                </div>
+                <div class="w-full bg-indigo-200/70 rounded-full h-2.5 overflow-hidden">
+                    <div id="progressBar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Structured AI Analysis Results (4 Key Sections) -->
+        <section id="resultsSection" class="hidden space-y-6">
+
+            <!-- Report Header & Export Controls -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm print-shadow-none">
+                <div>
+                    <span id="reportModeBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 mb-1 no-print">AI Шинжилгээний тайлан</span>
+                    <h2 id="reportTitle" class="text-lg sm:text-xl font-bold text-slate-900">"Азарганы ноцолдоон" (Г. Одон) — Ангийн нэгтгэл анализ</h2>
+                    <p id="reportSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">8а анги • Нийт 35 сурагч</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button id="copyFullReportBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        <span>Тайлан хуулах</span>
+                    </button>
+                    <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Excel (CSV) татах</span>
+                    </button>
+                    <button onclick="window.print()" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        <span>Хэвлэх</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 1: Хичээлийн зорилгын биелэлтийн дүгнэлт -->
+            <div class="bg-white rounded-2xl border border-indigo-200 shadow-sm p-5 sm:p-6 space-y-4 print-shadow-none">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">1. Хичээлийн зорилгын биелэлт</span>
+                        <h3 id="goalQuoteDisplay" class="text-base sm:text-lg font-bold text-slate-900 mt-1">"Монголын уран зургийн хосгүй үнэт нэг бүтээлийг тайлбарлаж тодорхойлох"</h3>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span id="goalStatusBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <span>✅</span> <span>Бүрэн хүрсэн</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-8 bg-slate-50 rounded-xl p-4 border border-slate-100">
+                        <p id="goalAchievementText" class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                            Хичээлийн зорилгын биелэлтийн дүгнэлт энд харагдана...
+                        </p>
+                    </div>
+                    <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-center">
+                            <p class="text-xs font-semibold text-indigo-700">Оролцооны хувь</p>
+                            <p id="statParticipationRate" class="text-2xl font-extrabold text-indigo-950 mt-1">0%</p>
+                            <p id="statParticipationFraction" class="text-xs text-indigo-600 mt-0.5">0/35 сурагч</p>
+                        </div>
+                        <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3.5 text-center">
+                            <p class="text-xs font-semibold text-emerald-700">Зорилгод хүрсэн</p>
+                            <p id="statMasteryRate" class="text-2xl font-extrabold text-emerald-950 mt-1">0%</p>
+                            <p class="text-xs text-emerald-600 mt-0.5">A ба B түвшин</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Анги нийтийн бүтээл унших чадварын нэгтгэл анализ -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 print-shadow-none">
+                <div class="border-b border-slate-100 pb-3">
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">2. Анги нийтийн чадварын шинжилгээ</span>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Бүтээл унших 4 үндсэн шалгуурын нэгтгэл анализ</h3>
+                </div>
+
+                <!-- 4 Dimensions Visual Progress Bars -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">1. Дүр дүрслэл ба зохиомж</span>
+                            <span id="dim1Score" class="text-sm font-extrabold text-indigo-600">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="dim1Bar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Гол дүр, хөдөлгөөн, зохиомжийн төвийг тодорхойлсон байдал</p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">2. Өнгө ба гэрэл сүүдэр</span>
+                            <span id="dim2Score" class="text-sm font-extrabold text-violet-600">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="dim2Bar" class="bg-violet-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Дулаан, хүйтэн өнгөний зохицол, гэрэл сүүдрийн илэрхийлэл</p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">3. Утга санаа ба бэлгэдэл</span>
+                            <span id="dim3Score" class="text-sm font-extrabold text-emerald-600">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="dim3Bar" class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Уран бүтээлчийн далд санаа, сэтгэл хөдлөлийг тайлбарласан байдал</p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">4. Өөрийн үнэлгээний бодит байдал</span>
+                            <span id="dim4Score" class="text-sm font-extrabold text-amber-600">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="dim4Bar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Өөртөө өгсөн үнэлгээ ба бичвэрийн чанарын нийцэл</p>
+                    </div>
+                </div>
+
+                <!-- Strengths & Gaps Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4 space-y-1.5">
+                        <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+                            <span>✅</span> Анги нийтийн давуу тал (Сайн эзэмшсэн чадвар)
+                        </h4>
+                        <p id="commonStrengthsText" class="text-sm text-slate-800 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-amber-50/60 border border-amber-200/80 rounded-xl p-4 space-y-1.5">
+                        <h4 class="text-xs font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
+                            <span>🔍</span> Нийтлэг дутагдал ба Сайжруулах чиглэл
+                        </h4>
+                        <p id="commonGapsText" class="text-sm text-slate-800 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Онцлох 2 жишээ ба Зөвлөгөө (Side-by-side Comparison Cards) -->
+            <div class="space-y-3">
+                <div>
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">3. Жишээн дээр суурилсан зөвлөгөө</span>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Анги нийтэд танилцуулах 2 жишээ ба багшийн зөвлөмж</h3>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Exemplary Student Card (1 сурагч) -->
+                    <div class="bg-white rounded-2xl border-2 border-emerald-200 shadow-sm overflow-hidden flex flex-col print-shadow-none">
+                        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-3.5 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">🌟</span>
+                                <h4 class="font-bold text-sm sm:text-base">Маш сайн жишээ (Үлгэр жишээ уншилт)</h4>
+                            </div>
+                            <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">1 сурагч</span>
+                        </div>
+                        <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                                    <div>
+                                        <p class="text-xs text-slate-500">Сурагчийн нэр</p>
+                                        <p id="exemplaryName" class="text-base font-bold text-slate-900">М. Өлзийжаргал</p>
+                                    </div>
+                                    <button id="exemplaryViewImgBtn" type="button" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition no-print">
+                                        Зургийг харах
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">📝 Тэмдэглэлд бичсэн онцлох санаа:</p>
+                                    <blockquote id="exemplaryExcerpt" class="text-sm text-slate-800 bg-emerald-50/50 border-l-4 border-emerald-500 p-3 rounded-r-xl italic leading-relaxed">
+                                        "..."
+                                    </blockquote>
+                                </div>
+
+                                <div>
+                                    <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">✨ Яагаад маш сайн жишээ вэ?</p>
+                                    <p id="exemplaryWhy" class="text-sm text-slate-700 leading-relaxed"></p>
+                                </div>
+                            </div>
+
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                                <p class="text-xs font-bold text-emerald-900 mb-1">💡 Багшийн урамшуулал ба Гүнзгийрүүлэх зөвлөгөө:</p>
+                                <p id="exemplaryAdvice" class="text-xs sm:text-sm text-emerald-950 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Needs Attention Student Card (1 сурагч) -->
+                    <div class="bg-white rounded-2xl border-2 border-amber-200 shadow-sm overflow-hidden flex flex-col print-shadow-none">
+                        <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-3.5 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">🧭</span>
+                                <h4 class="font-bold text-sm sm:text-base">Анхаарах шаардлагатай жишээ (Дэмжлэг өгөх)</h4>
+                            </div>
+                            <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">1 сурагч</span>
+                        </div>
+                        <div class="p-5 space-y-4 flex-1 flex flex-col justify-between">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                                    <div>
+                                        <p class="text-xs text-slate-500">Сурагчийн нэр</p>
+                                        <p id="attentionName" class="text-base font-bold text-slate-900">С. Анужин</p>
+                                    </div>
+                                    <button id="attentionViewImgBtn" type="button" class="hidden text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition no-print">
+                                        Зургийг харах
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">📝 Тэмдэглэлийн одоогийн байдал:</p>
+                                    <blockquote id="attentionExcerpt" class="text-sm text-slate-800 bg-amber-50/50 border-l-4 border-amber-500 p-3 rounded-r-xl italic leading-relaxed">
+                                        "..."
+                                    </blockquote>
+                                </div>
+
+                                <div>
+                                    <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">⚠️ Юуг дутуу орхисон бэ?</p>
+                                    <p id="attentionGap" class="text-sm text-slate-700 leading-relaxed"></p>
+                                </div>
+                            </div>
+
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                                <p class="text-xs font-bold text-amber-900 mb-1">💡 Сайжруулах чиглүүлэг зөвлөгөө:</p>
+                                <p id="attentionAdvice" class="text-xs sm:text-sm text-amber-950 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: Сурагч тус бүрийн үнэлгээний хүснэгт & Хичээл хаах үг -->
+            <div class="space-y-6">
+                <!-- Closing Speech Card -->
+                <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-5 sm:p-6 shadow-md print-shadow-none">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-lg">🎙️</span>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200 block">4. Хичээл дүгнэх ба Үнэлгээ</span>
+                                <h3 class="text-base sm:text-lg font-bold">Ангид уншиж өгөх хичээл хаах дүгнэлт үг</h3>
+                            </div>
+                        </div>
+                        <button id="copySpeechBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition flex items-center gap-1.5 no-print">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>Хуулах</span>
+                        </button>
+                    </div>
+                    <blockquote id="closingSpeechText" class="text-sm sm:text-base leading-relaxed bg-white/10 rounded-xl p-4 border border-white/15">
+                        Хичээл хаах дүгнэлт үг энд харагдана...
+                    </blockquote>
+                </div>
+
+                <!-- Editable Student Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-shadow-none">
+                    <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Сурагч тус бүрийн үнэлгээний хүснэгт</h3>
+                            <p class="text-xs text-slate-500 mt-0.5 no-print">Гар бичмэл зөрүүтэй уншигдсан бол хүснэгт дээр шууд дарж нэр, дүн, тайлбарыг засах боломжтой.</p>
+                        </div>
+                        <div class="flex items-center gap-3 no-print">
+                            <div class="hidden sm:flex items-center gap-2 text-xs font-semibold">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">A: <span id="badgeCountA">0</span></span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">B: <span id="badgeCountB">0</span></span>
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">C: <span id="badgeCountC">0</span></span>
+                            </div>
+                            <select id="filterLevelSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="ALL">Бүх сурагч</option>
+                                <option value="A">Зөвхөн A (Өндөр)</option>
+                                <option value="B">Зөвхөн B (Дунд)</option>
+                                <option value="C">Зөвхөн C (Сул)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                    <th class="py-3.5 px-4 w-12">№</th>
+                                    <th class="py-3.5 px-4 min-w-[160px]">Сурагчийн нэр</th>
+                                    <th class="py-3.5 px-4 min-w-[260px]">Бүтээл уншсан байдал</th>
+                                    <th class="py-3.5 px-4 min-w-[130px]">Өөрийн үнэлгээ</th>
+                                    <th class="py-3.5 px-4 w-32">Идэвх оролцоо</th>
+                                    <th class="py-3.5 px-4 w-28">Санал болгох үнэлгээ</th>
+                                    <th class="py-3.5 px-4 w-20 text-center no-print">Зураг</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- API Key Setup Modal -->
+    <div id="apiModal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <span>🔑</span> Google Gemini API Түлхүүр Тохируулах
+                </h3>
+                <button id="closeApiModalBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition">
+                    ✕
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-slate-700">
+                    <p class="font-bold text-indigo-950">Үнэгүй API түлхүүр авах 3 хялбар алхам:</p>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                        <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-semibold underline hover:text-indigo-800">aistudio.google.com/apikey</a> холбоос дээр дарж нэвтэрнэ.</li>
+                        <li><strong>"Create API key"</strong> товчийг дарж гарч ирсэн түлхүүрийг хуулна (Copy).</li>
+                        <li>Доорх нүдэнд хуулж тавиад <strong>"Хадгалах"</strong> товчийг дарна.</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <label for="apiKeyInput" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Таны Gemini API Key</label>
+                    <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">Түлхүүр зөвхөн таны хөтөч (LocalStorage) дээр аюулгүй хадгалагдана.</p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button id="removeApiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition mr-auto">
+                        Түлхүүр устгах
+                    </button>
+                    <button id="cancelApiModalBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Болих
+                    </button>
+                    <button id="saveApiKeyBtn" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition">
+                        Хадгалах
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Zoom Modal -->
+    <div id="imageModal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <h4 id="modalFileName" class="text-sm font-bold text-slate-800 truncate pr-4">Зургийн нэр</h4>
+                <button id="closeImageModalBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">
+                    ✕
+                </button>
+            </div>
+            <div class="flex-1 overflow-auto bg-slate-100 p-4 flex items-center justify-center">
+                <img id="modalImage" src="" alt="Сурагчийн тэмдэглэл" class="max-w-full max-h-[75vh] rounded-lg shadow-sm object-contain">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Constants & State ---
+        const MAX_IMAGES = 45;
+        const BATCH_SIZE = 4;
+        let uploadedImages = []; // { id, fileName, extractedName, previewUrl, base64 }
+        let analysisData = null;
+
+        // --- DOM Elements ---
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const thumbnailGrid = document.getElementById('thumbnailGrid');
+        const imageCountBadge = document.getElementById('imageCountBadge');
+        const clearImagesBtn = document.getElementById('clearImagesBtn');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const demoBtn = document.getElementById('demoBtn');
+        const progressSection = document.getElementById('progressSection');
+        const progressStatusText = document.getElementById('progressStatusText');
+        const progressPercentText = document.getElementById('progressPercentText');
+        const progressBar = document.getElementById('progressBar');
+        const resultsSection = document.getElementById('resultsSection');
+        const errorAlertBox = document.getElementById('errorAlertBox');
+        const errorAlertMessage = document.getElementById('errorAlertMessage');
+
+        // API Modal Elements
+        const apiModal = document.getElementById('apiModal');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const apiStatusDot = document.getElementById('apiStatusDot');
+        const noKeyGuideBox = document.getElementById('noKeyGuideBox');
+
+        // Image Modal Elements
+        const imageModal = document.getElementById('imageModal');
+        const modalFileName = document.getElementById('modalFileName');
+        const modalImage = document.getElementById('modalImage');
+
+        // --- Initialize API Key State ---
+        function getSavedApiKey() {
+            try {
+                return localStorage.getItem('gemini_art_teacher_api_key') || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function updateApiStatusUI() {
+            const key = getSavedApiKey();
+            if (key) {
+                apiStatusDot.classList.remove('bg-amber-500');
+                apiStatusDot.classList.add('bg-emerald-500');
+                noKeyGuideBox.classList.add('hidden');
+            } else {
+                apiStatusDot.classList.remove('bg-emerald-500');
+                apiStatusDot.classList.add('bg-amber-500');
+                noKeyGuideBox.classList.remove('hidden');
+            }
+        }
+
+        window.openApiModal = function() {
+            apiKeyInput.value = getSavedApiKey();
+            apiModal.classList.remove('hidden');
+        };
+
+        document.getElementById('toggleApiModalBtn').addEventListener('click', openApiModal);
+        document.getElementById('openApiGuideBtn').addEventListener('click', openApiModal);
+        document.getElementById('closeApiModalBtn').addEventListener('click', () => apiModal.classList.add('hidden'));
+        document.getElementById('cancelApiModalBtn').addEventListener('click', () => apiModal.classList.add('hidden'));
+
+        document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+            const val = apiKeyInput.value.trim();
+            try {
+                if (val) {
+                    localStorage.setItem('gemini_art_teacher_api_key', val);
+                    showToast("Gemini API түлхүүр амжилттай хадгалагдлаа", "🔑");
+                } else {
+                    localStorage.removeItem('gemini_art_teacher_api_key');
+                    showToast("API түлхүүр хоосон байна", "ℹ️");
+                }
+            } catch (e) {}
+            updateApiStatusUI();
+            apiModal.classList.add('hidden');
+        });
+
+        document.getElementById('removeApiKeyBtn').addEventListener('click', () => {
+            try {
+                localStorage.removeItem('gemini_art_teacher_api_key');
+            } catch (e) {}
+            apiKeyInput.value = '';
+            updateApiStatusUI();
+            apiModal.classList.add('hidden');
+            showToast("API түлхүүр устгагдлаа", "🗑️");
+        });
+
+        updateApiStatusUI();
+
+        // --- Toast & Clipboard Helpers ---
+        function showToast(message, icon = "✅") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function copyToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, "📋");
+            } catch (err) {
+                showToast("Хуулахад алдаа гарлаа", "⚠️");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // --- Extract Student Name from Google Forms Filename ---
+        // Example: "IMG_1153 - ulziijargal munkhbayar.jpeg" -> "ulziijargal munkhbayar"
+        function extractStudentNameFromFilename(filename) {
+            if (!filename) return '';
+            const withoutExt = filename.replace(/\.[^/.]+$/, '');
+            const dashParts = withoutExt.split(' - ');
+            if (dashParts.length > 1) {
+                return dashParts.slice(1).join(' - ').trim();
+            }
+            return withoutExt.trim();
+        }
+
+        // --- Client-Side Image Resizing & Compression (Max 1024px, JPEG 0.75) ---
+        function compressImageToBase64(file, maxDimension = 1024, quality = 0.75) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const base64Data = dataUrl.split(',')[1];
+                        resolve({ previewUrl: dataUrl, base64: base64Data });
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // --- Upload & Drag/Drop Logic ---
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-indigo-500', 'bg-indigo-50/50');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFiles(e.target.files);
+                fileInput.value = '';
+            }
+        });
+
+        async function handleFiles(fileList) {
+            errorAlertBox.classList.add('hidden');
+            const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+            if (files.length === 0) {
+                showToast("Зөвхөн зургийн файл (JPG, PNG, WEBP) оруулна уу", "⚠️");
+                return;
+            }
+
+            const remaining = MAX_IMAGES - uploadedImages.length;
+            if (remaining <= 0) {
+                showToast("Хамгийн ихдээ 45 зураг оруулах боломжтой", "⚠️");
+                return;
+            }
+
+            const toProcess = files.slice(0, remaining);
+            if (files.length > remaining) {
+                showToast(`Хязгаар 45 тул эхний ${remaining} зургийг нэмлээ`, "ℹ️");
+            }
+
+            for (const file of toProcess) {
+                try {
+                    const { previewUrl, base64 } = await compressImageToBase64(file, 1024, 0.75);
+                    uploadedImages.push({
+                        id: 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                        fileName: file.name,
+                        extractedName: extractStudentNameFromFilename(file.name),
+                        previewUrl,
+                        base64
+                    });
+                } catch (err) {
+                    console.error("Image processing error:", err);
+                }
+            }
+
+            renderThumbnails();
+        }
+
+        function renderThumbnails() {
+            imageCountBadge.textContent = uploadedImages.length;
+            analyzeBtn.disabled = uploadedImages.length === 0;
+
+            if (uploadedImages.length === 0) {
+                previewContainer.classList.add('hidden');
+                thumbnailGrid.innerHTML = '';
+                return;
+            }
+
+            previewContainer.classList.remove('hidden');
+            thumbnailGrid.innerHTML = uploadedImages.map((img, idx) => `
+                <div class="group relative bg-slate-100 rounded-xl overflow-hidden border border-slate-200 aspect-[4/5] shadow-xs flex flex-col">
+                    <img src="${img.previewUrl}" alt="${escapeHtml(img.fileName)}" onclick="openImageModal('${img.id}')" class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform">
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/90 via-slate-900/60 to-transparent p-2 pointer-events-none">
+                        <p class="text-[11px] text-white font-bold truncate">${idx + 1}. ${escapeHtml(img.extractedName || img.fileName)}</p>
+                        <p class="text-[9px] text-slate-300 truncate">${escapeHtml(img.fileName)}</p>
+                    </div>
+                    <button type="button" onclick="removeImage('${img.id}')" title="Устгах" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white flex items-center justify-center text-xs opacity-90 sm:opacity-0 group-hover:opacity-100 transition">
+                        ✕
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.removeImage = function(id) {
+            uploadedImages = uploadedImages.filter(img => img.id !== id);
+            renderThumbnails();
+        };
+
+        clearImagesBtn.addEventListener('click', () => {
+            uploadedImages = [];
+            renderThumbnails();
+            errorAlertBox.classList.add('hidden');
+            showToast("Бүх зураг цэвэрлэгдлээ", "🗑️");
+        });
+
+        window.openImageModal = function(id) {
+            const img = uploadedImages.find(i => i.id === id);
+            if (!img) return;
+            modalFileName.textContent = `${img.extractedName} (${img.fileName})`;
+            modalImage.src = img.previewUrl;
+            imageModal.classList.remove('hidden');
+        };
+
+        document.getElementById('closeImageModalBtn').addEventListener('click', () => imageModal.classList.add('hidden'));
+        imageModal.addEventListener('click', (e) => {
+            if (e.target === imageModal) imageModal.classList.add('hidden');
+        });
+
+        // --- JSON Parser Helper ---
+        function parseGeminiJson(rawText) {
+            if (!rawText) throw new Error("AI-аас хоосон хариу ирлээ.");
+            let cleaned = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+            try {
+                return JSON.parse(cleaned);
+            } catch (e) {
+                const firstBracket = cleaned.indexOf('[');
+                const firstBrace = cleaned.indexOf('{');
+                let start = -1, end = -1;
+                if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+                    start = firstBracket;
+                    end = cleaned.lastIndexOf(']');
+                } else if (firstBrace !== -1) {
+                    start = firstBrace;
+                    end = cleaned.lastIndexOf('}');
+                }
+                if (start !== -1 && end > start) {
+                    return JSON.parse(cleaned.substring(start, end + 1));
+                }
+                throw new Error("AI хариултыг уншихад формат зөрлөө.");
+            }
+        }
+
+        // --- Direct Gemini 2.5 Flash API Call with User's Key ---
+        async function callGeminiDirect(payload, apiKey, maxRetries = 3) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errBody = await response.text();
+                        let msg = `HTTP ${response.status}`;
+                        try {
+                            const parsed = JSON.parse(errBody);
+                            if (parsed?.error?.message) msg = parsed.error.message;
+                        } catch (_) {}
+
+                        if (response.status === 429 || response.status >= 500) {
+                            throw new Error(`RETRYABLE:${msg}`);
+                        }
+                        throw new Error(msg);
+                    }
+
+                    const data = await response.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) {
+                        throw new Error("AI-аас хариу үүссэнгүй.");
+                    }
+                    return parseGeminiJson(text);
+                } catch (err) {
+                    const m = err?.message || "Алдаа гарлаа";
+                    if (attempt < maxRetries && (m.startsWith("RETRYABLE:") || m.includes("Failed to fetch"))) {
+                        await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+                        continue;
+                    }
+                    throw new Error(m.replace("RETRYABLE:", ""));
+                }
+            }
+        }
+
+        // --- Run Batch AI Analysis ---
+        analyzeBtn.addEventListener('click', async () => {
+            if (uploadedImages.length === 0) return;
+
+            const apiKey = getSavedApiKey();
+            if (!apiKey) {
+                openApiModal();
+                showToast("Эхлээд үнэгүй Gemini API түлхүүрээ оруулна уу", "🔑");
+                return;
+            }
+
+            const lessonGoal = document.getElementById('lessonGoal').value.trim() || '"Монголын уран зургийн хосгүй үнэт нэг бүтээлийг тайлбарлаж тодорхойлох"';
+            const lessonTopic = document.getElementById('lessonTopic').value.trim() || '"Азарганы ноцолдоон" (Г. Одон)';
+            const className = document.getElementById('classNameInput').value.trim() || '8а анги';
+            const totalStudents = parseInt(document.getElementById('totalStudents').value, 10) || uploadedImages.length;
+
+            errorAlertBox.classList.add('hidden');
+            analyzeBtn.disabled = true;
+            demoBtn.disabled = true;
+            progressSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+
+            const batches = [];
+            for (let i = 0; i < uploadedImages.length; i += BATCH_SIZE) {
+                batches.push(uploadedImages.slice(i, i + BATCH_SIZE));
+            }
+
+            const extractedStudents = [];
+
+            try {
+                // Step 1: Read worksheets in batches of 4
+                for (let bIdx = 0; bIdx < batches.length; bIdx++) {
+                    const batch = batches[bIdx];
+                    const pct = Math.round((bIdx / (batches.length + 1)) * 100);
+                    updateProgress(pct, `Багц ${bIdx + 1}/${batches.length} уншиж байна (${batch.length} зураг)...`);
+
+                    const parts = [
+                        {
+                            text: `Чи бол Монголын ЕБС-ийн Дүрслэх урлагийн багшийн туслах AI.
+Хичээлийн сэдэв: ${lessonTopic}
+Хичээлийн зорилго: ${lessonGoal}
+
+Дараах ${batch.length} зураг дээр сурагчдын "Бүтээл уншсан тэмдэглэл" / "Хичээлийн амжилтын хуудас" байна.
+Зураг тус бүрийг уншаад дараах бүтэцтэй JSON массив (ARRAY) буцаа:
+- studentName: Хуудас дээр бичсэн сурагчийн нэр (гаргацгүй бол файлын нэрнээс кирилл үсгээр хөрвүүлж авна).
+- worksheetExcerpt: Сурагчийн бичсэн гол санаа буюу тэмдэглэлийн товч эшлэл (1-2 өгүүлбэр).
+- readingSummary: Бүтээлийн дүр дүрслэл, зохиомж, өнгө, утга санааг хэрхэн тайлбарласан тухай дүгнэлт (1-2 өгүүлбэр).
+- selfAssessment: Өөртөө өгсөн үнэлгээ (жишээ: 90%, Сайн, 5 од, эсвэл Тэмдэглээгүй).
+- participation: "Өндөр" эсвэл "Дунд" эсвэл "Сул".
+- grade: "A" эсвэл "B" эсвэл "C".`
+                        }
+                    ];
+
+                    batch.forEach((img, idx) => {
+                        parts.push({ text: `Зураг ${idx + 1} (Файлын нэр: ${img.fileName}, Танигдсан нэр: ${img.extractedName}):` });
+                        parts.push({
+                            inlineData: {
+                                mimeType: "image/jpeg",
+                                data: img.base64
+                            }
+                        });
+                    });
+
+                    const batchPayload = {
+                        contents: [{ role: "user", parts }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        studentName: { type: "STRING" },
+                                        worksheetExcerpt: { type: "STRING" },
+                                        readingSummary: { type: "STRING" },
+                                        selfAssessment: { type: "STRING" },
+                                        participation: { type: "STRING" },
+                                        grade: { type: "STRING" }
+                                    },
+                                    required: ["studentName", "worksheetExcerpt", "readingSummary", "selfAssessment", "participation", "grade"]
+                                }
+                            }
+                        }
+                    };
+
+                    const batchRes = await callGeminiDirect(batchPayload, apiKey);
+                    const arr = Array.isArray(batchRes) ? batchRes : (batchRes.students || []);
+
+                    arr.forEach((item, idx) => {
+                        const g = ['A', 'B', 'C'].includes(String(item.grade).toUpperCase()) ? String(item.grade).toUpperCase() : 'B';
+                        const p = g === 'A' ? 'Өндөр' : g === 'B' ? 'Дунд' : 'Сул';
+                        extractedStudents.push({
+                            studentName: item.studentName || batch[idx]?.extractedName || `Сурагч ${extractedStudents.length + 1}`,
+                            worksheetExcerpt: item.worksheetExcerpt || "Бүтээлийн тухай тэмдэглэл бичсэн.",
+                            readingSummary: item.readingSummary || "Бүтээлийн дүрслэлийг тайлбарласан.",
+                            selfAssessment: item.selfAssessment || "Тэмдэглээгүй",
+                            participation: p,
+                            grade: g,
+                            imageId: batch[idx] ? batch[idx].id : null
+                        });
+                    });
+                }
+
+                // Step 2: Synthesize overall class analysis, goal achievement & 2 contrasting examples
+                const synthPct = Math.round((batches.length / (batches.length + 1)) * 100);
+                updateProgress(synthPct, "Анги нийтийн чадварт анализ хийж, 2 жишээ ба зөвлөгөөг боловсруулж байна...");
+
+                const compactList = extractedStudents.map((s, idx) => ({
+                    index: idx,
+                    name: s.studentName,
+                    grade: s.grade,
+                    excerpt: s.worksheetExcerpt,
+                    summary: s.readingSummary,
+                    selfAssessment: s.selfAssessment
+                }));
+
+                const synthesisPrompt = `Чи бол Дүрслэх урлагийн туршлагатай арга зүйч багш.
+Хичээлийн сэдэв: ${lessonTopic}
+Хичээлийн зорилго: ${lessonGoal}
+Анги: ${className} (Нийт ${totalStudents} сурагчаас ${extractedStudents.length} сурагч тэмдэглэл ирүүлсэн).
+
+Сурагч тус бүрийн тэмдэглэлийн нэгтгэл:
+${JSON.stringify(compactList)}
+
+Дээрх өгөгдөлд анализ хийж Монгол хэлээр дараах JSON объектыг буцаа:
+1. goalStatus: "Бүрэн хүрсэн" эсвэл "Хэсэгчлэн хүрсэн" эсвэл "Дахин бататгах шаардлагатай"
+2. goalConclusion: ${lessonGoal} зорилгодоо хүрсэн эсэх талаарх тодорхой, үндэслэлтэй дүгнэлт (2-3 өгүүлбэр).
+3. skillDimensions: Анги нийтийн бүтээл унших 4 чадварын хувь (0-100 бүхэл тоо):
+   - compositionScore: Дүр дүрслэл ба зохиомж
+   - colorScore: Өнгө ба гэрэл сүүдэр
+   - meaningScore: Утга санаа ба бэлгэдэл
+   - selfEvalScore: Өөрийн үнэлгээний бодит байдал
+4. commonStrengths: Анги нийтийн бүтээл унших чадварын давуу тал (1-2 өгүүлбэр).
+5. commonGaps: Нийтлэг дутагдал ба анхаарах зүйл (1-2 өгүүлбэр).
+6. exemplaryExample: Анги нийтэд үлгэр болгох МАШ САЙН 1 сурагчийн жишээ:
+   - studentIndex: Тухайн сурагчийн index дугаар
+   - studentName: Сурагчийн нэр
+   - excerpt: Тэмдэглэлд бичсэн онцлох эшлэл
+   - whyExemplary: Яагаад маш сайн жишээ болж байгаа тайлбар
+   - teacherAdvice: Багшийн урамшуулал ба цаашид гүнзгийрүүлэх зөвлөгөө
+7. needsAttentionExample: Сайжруулах дэмжлэг хэрэгтэй АНХААРАХ ШААРДЛАГАТАЙ 1 сурагчийн жишээ:
+   - studentIndex: Тухайн сурагчийн index дугаар
+   - studentName: Сурагчийн нэр
+   - excerpt: Тэмдэглэлийн одоогийн байдал/эшлэл
+   - whatWasMissing: Юуг дутуу орхисон эсвэл өнгөц харсан тайлбар
+   - teacherAdvice: Сурагчийг урамшуулж, бүтээл унших чадварыг нь ахиулах эерэг, тодорхой зөвлөгөө
+8. closingSpeech: Багш ангидаа уншиж өгөх 3-4 өгүүлбэртэй хичээл хаах дүгнэлт үг.`;
+
+                const synthesisPayload = {
+                    contents: [{ role: "user", parts: [{ text: synthesisPrompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                goalStatus: { type: "STRING" },
+                                goalConclusion: { type: "STRING" },
+                                skillDimensions: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        compositionScore: { type: "INTEGER" },
+                                        colorScore: { type: "INTEGER" },
+                                        meaningScore: { type: "INTEGER" },
+                                        selfEvalScore: { type: "INTEGER" }
+                                    },
+                                    required: ["compositionScore", "colorScore", "meaningScore", "selfEvalScore"]
+                                },
+                                commonStrengths: { type: "STRING" },
+                                commonGaps: { type: "STRING" },
+                                exemplaryExample: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        studentIndex: { type: "INTEGER" },
+                                        studentName: { type: "STRING" },
+                                        excerpt: { type: "STRING" },
+                                        whyExemplary: { type: "STRING" },
+                                        teacherAdvice: { type: "STRING" }
+                                    },
+                                    required: ["studentIndex", "studentName", "excerpt", "whyExemplary", "teacherAdvice"]
+                                },
+                                needsAttentionExample: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        studentIndex: { type: "INTEGER" },
+                                        studentName: { type: "STRING" },
+                                        excerpt: { type: "STRING" },
+                                        whatWasMissing: { type: "STRING" },
+                                        teacherAdvice: { type: "STRING" }
+                                    },
+                                    required: ["studentIndex", "studentName", "excerpt", "whatWasMissing", "teacherAdvice"]
+                                },
+                                closingSpeech: { type: "STRING" }
+                            },
+                            required: ["goalStatus", "goalConclusion", "skillDimensions", "commonStrengths", "commonGaps", "exemplaryExample", "needsAttentionExample", "closingSpeech"]
+                        }
+                    }
+                };
+
+                const synth = await callGeminiDirect(synthesisPayload, apiKey);
+
+                const exIdx = synth.exemplaryExample?.studentIndex;
+                const attIdx = synth.needsAttentionExample?.studentIndex;
+
+                analysisData = {
+                    isDemo: false,
+                    students: extractedStudents,
+                    goalStatus: synth.goalStatus || "Бүрэн хүрсэн",
+                    goalConclusion: synth.goalConclusion || "",
+                    skillDimensions: synth.skillDimensions || { compositionScore: 85, colorScore: 80, meaningScore: 75, selfEvalScore: 85 },
+                    commonStrengths: synth.commonStrengths || "",
+                    commonGaps: synth.commonGaps || "",
+                    exemplaryExample: {
+                        ...synth.exemplaryExample,
+                        imageId: (typeof exIdx === 'number' && extractedStudents[exIdx]) ? extractedStudents[exIdx].imageId : null
+                    },
+                    needsAttentionExample: {
+                        ...synth.needsAttentionExample,
+                        imageId: (typeof attIdx === 'number' && extractedStudents[attIdx]) ? extractedStudents[attIdx].imageId : null
+                    },
+                    closingSpeech: synth.closingSpeech || ""
+                };
+
+                updateProgress(100, "Амжилттай дууслаа!");
+
+                setTimeout(() => {
+                    progressSection.classList.add('hidden');
+                    renderDashboard();
+                    resultsSection.classList.remove('hidden');
+                    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    showToast("Ангийн бүтээл унших чадварын шинжилгээ бэлэн боллоо!", "🎉");
+                }, 300);
+
+            } catch (err) {
+                console.error(err);
+                progressSection.classList.add('hidden');
+                errorAlertMessage.textContent = `Алдааны шалтгаан: ${err?.message || "Тодорхойгүй алдаа"}`;
+                errorAlertBox.classList.remove('hidden');
+                showToast("AI унших явцад алдаа гарлаа", "⚠️");
+            } finally {
+                analyzeBtn.disabled = uploadedImages.length === 0;
+                demoBtn.disabled = false;
+            }
+        });
+
+        function updateProgress(pct, text) {
+            progressBar.style.width = `${pct}%`;
+            progressPercentText.textContent = `${pct}%`;
+            progressStatusText.textContent = text;
+        }
+
+        // --- Render Results Dashboard ---
+        function renderDashboard() {
+            if (!analysisData) return;
+
+            const lessonGoal = document.getElementById('lessonGoal').value.trim() || '"Монголын уран зургийн хосгүй үнэт нэг бүтээлийг тайлбарлаж тодорхойлох"';
+            const lessonTopic = document.getElementById('lessonTopic').value.trim() || '"Азарганы ноцолдоон" (Г. Одон)';
+            const className = document.getElementById('classNameInput').value.trim() || '8а анги';
+            const totalStudents = Math.max(parseInt(document.getElementById('totalStudents').value, 10) || 0, analysisData.students.length);
+
+            const modeBadge = document.getElementById('reportModeBadge');
+            if (analysisData.isDemo) {
+                modeBadge.textContent = "Жишээ / Загвар тайлан (Demo)";
+                modeBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 mb-1 no-print";
+            } else {
+                modeBadge.textContent = "AI Бодит Шинжилгээний Тайлан";
+                modeBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1 no-print";
+            }
+
+            document.getElementById('reportTitle').textContent = `${lessonTopic} — Ангийн нэгтгэл анализ`;
+            document.getElementById('reportSubtitle').textContent = `${className} • Нийт ${totalStudents} сурагч • Тэмдэглэл ирүүлсэн: ${analysisData.students.length}`;
+            document.getElementById('goalQuoteDisplay').textContent = lessonGoal;
+
+            // 1. Goal Status & Conclusion
+            const statusBadge = document.getElementById('goalStatusBadge');
+            const stText = analysisData.goalStatus || "Бүрэн хүрсэн";
+            if (stText.includes("Бүрэн")) {
+                statusBadge.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
+                statusBadge.innerHTML = `<span>✅</span> <span>${escapeHtml(stText)}</span>`;
+            } else if (stText.includes("Хэсэгчлэн")) {
+                statusBadge.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-800 border border-amber-200";
+                statusBadge.innerHTML = `<span>🟡</span> <span>${escapeHtml(stText)}</span>`;
+            } else {
+                statusBadge.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-rose-100 text-rose-800 border border-rose-200";
+                statusBadge.innerHTML = `<span>⚠️</span> <span>${escapeHtml(stText)}</span>`;
+            }
+
+            document.getElementById('goalAchievementText').textContent = analysisData.goalConclusion;
+
+            // 2. Skill Dimensions & Strengths/Gaps
+            const dims = analysisData.skillDimensions;
+            setDimensionBar('dim1', dims.compositionScore);
+            setDimensionBar('dim2', dims.colorScore);
+            setDimensionBar('dim3', dims.meaningScore);
+            setDimensionBar('dim4', dims.selfEvalScore);
+
+            document.getElementById('commonStrengthsText').textContent = analysisData.commonStrengths;
+            document.getElementById('commonGapsText').textContent = analysisData.commonGaps;
+
+            // 3. Exemplary vs Needs Attention Cards
+            const ex = analysisData.exemplaryExample;
+            document.getElementById('exemplaryName').textContent = ex.studentName;
+            document.getElementById('exemplaryExcerpt').textContent = `"${ex.excerpt}"`;
+            document.getElementById('exemplaryWhy').textContent = ex.whyExemplary;
+            document.getElementById('exemplaryAdvice').textContent = ex.teacherAdvice;
+
+            const exBtn = document.getElementById('exemplaryViewImgBtn');
+            if (ex.imageId) {
+                exBtn.classList.remove('hidden');
+                exBtn.onclick = () => openImageModal(ex.imageId);
+            } else {
+                exBtn.classList.add('hidden');
+            }
+
+            const att = analysisData.needsAttentionExample;
+            document.getElementById('attentionName').textContent = att.studentName;
+            document.getElementById('attentionExcerpt').textContent = `"${att.excerpt}"`;
+            document.getElementById('attentionGap').textContent = att.whatWasMissing;
+            document.getElementById('attentionAdvice').textContent = att.teacherAdvice;
+
+            const attBtn = document.getElementById('attentionViewImgBtn');
+            if (att.imageId) {
+                attBtn.classList.remove('hidden');
+                attBtn.onclick = () => openImageModal(att.imageId);
+            } else {
+                attBtn.classList.add('hidden');
+            }
+
+            // 4. Closing Speech & Metrics & Student Table
+            document.getElementById('closingSpeechText').textContent = analysisData.closingSpeech;
+            updateGradeMetrics();
+            renderStudentTable();
+        }
+
+        function setDimensionBar(prefix, value) {
+            const clamped = Math.max(0, Math.min(100, Number(value) || 0));
+            document.getElementById(`${prefix}Score`).textContent = `${clamped}%`;
+            document.getElementById(`${prefix}Bar`).style.width = `${clamped}%`;
+        }
+
+        function updateGradeMetrics() {
+            const totalStudents = Math.max(parseInt(document.getElementById('totalStudents').value, 10) || 0, analysisData.students.length);
+            const submitted = analysisData.students.length;
+            const partRate = totalStudents > 0 ? Math.round((submitted / totalStudents) * 100) : 0;
+
+            const countA = analysisData.students.filter(s => s.grade === 'A').length;
+            const countB = analysisData.students.filter(s => s.grade === 'B').length;
+            const countC = analysisData.students.filter(s => s.grade === 'C').length;
+            const masteryRate = submitted > 0 ? Math.round(((countA + countB) / submitted) * 100) : 0;
+
+            document.getElementById('statParticipationRate').textContent = `${partRate}%`;
+            document.getElementById('statParticipationFraction').textContent = `${submitted}/${totalStudents} сурагч`;
+            document.getElementById('statMasteryRate').textContent = `${masteryRate}%`;
+
+            document.getElementById('badgeCountA').textContent = countA;
+            document.getElementById('badgeCountB').textContent = countB;
+            document.getElementById('badgeCountC').textContent = countC;
+        }
+
+        function renderStudentTable() {
+            const filter = document.getElementById('filterLevelSelect').value;
+            const tbody = document.getElementById('studentTableBody');
+
+            const filtered = analysisData.students
+                .map((st, originalIndex) => ({ ...st, originalIndex }))
+                .filter(st => filter === 'ALL' || st.grade === filter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-sm text-slate-500">Энэ ангилалд сурагч байхгүй байна.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((st, idx) => {
+                const badgeClass = st.grade === 'A'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : st.grade === 'B'
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200';
+
+                const partText = st.grade === 'A' ? 'Өндөр' : st.grade === 'B' ? 'Дунд' : 'Сул';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 font-medium text-slate-500">${idx + 1}</td>
+                        <td class="py-3 px-4">
+                            <input type="text" value="${escapeHtml(st.studentName)}" onchange="updateStudentField(${st.originalIndex}, 'studentName', this.value)" class="w-full font-semibold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white px-1 py-0.5 rounded outline-none">
+                        </td>
+                        <td class="py-3 px-4">
+                            <textarea rows="2" onchange="updateStudentField(${st.originalIndex}, 'readingSummary', this.value)" class="w-full text-slate-700 text-xs sm:text-sm bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white p-1 rounded outline-none resize-none">${escapeHtml(st.readingSummary)}</textarea>
+                        </td>
+                        <td class="py-3 px-4">
+                            <input type="text" value="${escapeHtml(st.selfAssessment)}" onchange="updateStudentField(${st.originalIndex}, 'selfAssessment', this.value)" class="w-full text-slate-700 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white px-1 py-0.5 rounded outline-none">
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeClass}">
+                                ${partText}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <select onchange="updateStudentGrade(${st.originalIndex}, this.value)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="A" ${st.grade === 'A' ? 'selected' : ''}>A</option>
+                                <option value="B" ${st.grade === 'B' ? 'selected' : ''}>B</option>
+                                <option value="C" ${st.grade === 'C' ? 'selected' : ''}>C</option>
+                            </select>
+                        </td>
+                        <td class="py-3 px-4 text-center no-print">
+                            ${st.imageId ? `
+                                <button type="button" onclick="openImageModal('${st.imageId}')" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold underline">
+                                    Харах
+                                </button>
+                            ` : `<span class="text-xs text-slate-400">—</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.updateStudentField = function(index, field, value) {
+            if (analysisData && analysisData.students[index]) {
+                analysisData.students[index][field] = value;
+            }
+        };
+
+        window.updateStudentGrade = function(index, newGrade) {
+            if (analysisData && analysisData.students[index]) {
+                analysisData.students[index].grade = newGrade;
+                analysisData.students[index].participation = newGrade === 'A' ? 'Өндөр' : newGrade === 'B' ? 'Дунд' : 'Сул';
+                updateGradeMetrics();
+                renderStudentTable();
+            }
+        };
+
+        document.getElementById('filterLevelSelect').addEventListener('change', renderStudentTable);
+
+        // --- Copy & CSV Export ---
+        document.getElementById('copySpeechBtn').addEventListener('click', () => {
+            const text = document.getElementById('closingSpeechText').textContent.trim();
+            copyToClipboard(text, "Хичээл хаах дүгнэлт үг хуулагдлаа!");
+        });
+
+        document.getElementById('copyFullReportBtn').addEventListener('click', () => {
+            if (!analysisData) return;
+            const title = document.getElementById('reportTitle').textContent;
+            const goal = document.getElementById('goalQuoteDisplay').textContent;
+            const ex = analysisData.exemplaryExample;
+            const att = analysisData.needsAttentionExample;
+
+            const rows = analysisData.students.map((st, i) => `${i + 1}. ${st.studentName} | ${st.readingSummary} | Өөрийн үнэлгээ: ${st.selfAssessment} | Үнэлгээ: ${st.grade} (${st.participation})`).join('\n');
+
+            const fullText = `${title}\n\n🎯 ХИЧЭЭЛИЙН ЗОРИЛГО (${goal}):\nТөлөв: ${analysisData.goalStatus}\n${analysisData.goalConclusion}\n\n📊 АНГИ НИЙТИЙН ЧАДВАРЫН АНАЛИЗ:\n- Давуу тал: ${analysisData.commonStrengths}\n- Анхаарах зүйл: ${analysisData.commonGaps}\n\n🌟 МАШ САЙН ЖИШЭЭ (${ex.studentName}):\n"${ex.excerpt}"\nЗөвлөгөө: ${ex.teacherAdvice}\n\n🧭 АНХААРАХ ШААРДЛАГАТАЙ ЖИШЭЭ (${att.studentName}):\n"${att.excerpt}"\nЗөвлөгөө: ${att.teacherAdvice}\n\n🎙️ ХИЧЭЭЛ ХААХ ДҮГНЭЛТ ҮГ:\n${analysisData.closingSpeech}\n\n📋 СУРАГЧДЫН ҮНЭЛГЭЭНИЙ ХҮСНЭГТ:\n${rows}`;
+            copyToClipboard(fullText, "Бүтэн тайлан хуулагдлаа!");
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            if (!analysisData) return;
+            const headers = ["№", "Сурагчийн нэр", "Бүтээл уншсан байдал", "Өөрийн үнэлгээ", "Идэвх оролцоо", "Санал болгох үнэлгээ"];
+            const csvRows = [headers.join(",")];
+
+            analysisData.students.forEach((st, idx) => {
+                const row = [
+                    idx + 1,
+                    `"${(st.studentName || '').replace(/"/g, '""')}"`,
+                    `"${(st.readingSummary || '').replace(/"/g, '""')}"`,
+                    `"${(st.selfAssessment || '').replace(/"/g, '""')}"`,
+                    `"${(st.participation || '').replace(/"/g, '""')}"`,
+                    `"${(st.grade || '').replace(/"/g, '""')}"`
+                ];
+                csvRows.push(row.join(","));
+            });
+
+            const csvContent = "\uFEFF" + csvRows.join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Buteel_Unshih_Chadvaryn_Shinjilgee.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Excel (CSV) файл татагдлаа!", "📊");
+        });
+
+        // --- Sample Data Demo ("Азарганы ноцолдоон" - Г. Одон) ---
+        window.loadDemoData = function() {
+            errorAlertBox.classList.add('hidden');
+            document.getElementById('lessonGoal').value = '"Монголын уран зургийн хосгүй үнэт нэг бүтээлийг тайлбарлаж тодорхойлох"';
+            document.getElementById('lessonTopic').value = '"Азарганы ноцолдоон" (Г. Одон)';
+            document.getElementById('classNameInput').value = '8а анги';
+            document.getElementById('totalStudents').value = '35';
+
+            analysisData = {
+                isDemo: true,
+                goalStatus: "Бүрэн хүрсэн",
+                goalConclusion: "8а ангийн сурагчдын 91% нь Г.Одон зураачийн 'Азарганы ноцолдоон' хосгүй үнэт бүтээлийн төрөл зүйл (аж байдлын зураг), гол дүрийн хөдөлгөөн, зохиомж болон өнгөний илэрхийллийг үндэслэлтэй тайлбарлаж тодорхойлсон тул хичээлийн зорилго бүрэн хүрсэн байна.",
+                skillDimensions: {
+                    compositionScore: 88,
+                    colorScore: 84,
+                    meaningScore: 76,
+                    selfEvalScore: 86
+                },
+                commonStrengths: "Сурагчид бүтээлийг 'Аж байдлын зураг' гэдгийг зөв тодорхойлж, хоёр азарганы хөдөлгөөний эрч хүч, дэл сүүлний хийсэлт болон дулаан, хүйтэн өнгөний ялгааг маш сайн ажиглаж бичсэн.",
+                commonGaps: "Нийт сурагчдын 25 орчим хувь нь зураг дээрх үйл явдлыг зөвхөн гаднах байдлаар нь тоочиж бичээд, уран бүтээлчийн бийрийн таталт ба монгол адууны сүр хүчний бэлгэдэл утгыг дутуу тайлбарласан.",
+                exemplaryExample: {
+                    studentIndex: 0,
+                    studentName: "М. Өлзийжаргал",
+                    excerpt: "Аж байдлын зураг. Хоёр азарганы хүч тэнхээг гурвалжин зохиомжийн төвд зангидаж, гэрэлтэй шаргал дэвсгэр болон бараан хүрэн зүсмийн эрс тэс ялгаагаар хөдөлгөөний эрч хүчийг тодруулсан.",
+                    whyExemplary: "Бүтээлийн төрөл зүйлийг зөв тодорхойлоод зогсохгүй гурвалжин зохиомж, гэрэл сүүдэр, өнгөний зохицол хэрхэн утга санааг тодруулж байгааг мэргэжлийн нэр томьёо ашиглан оновчтой тайлбарласан.",
+                    teacherAdvice: "Маш гярхай, системтэй дүн шинжилгээ хийсэн байна! Цаашид энэ бүтээлийг тухайн үеийн нийгэм, түүхийн нөхцөл байдалтай холбон уншиж, ангийнхандаа өөрийн арга барилаас хуваалцаарай.",
+                    imageId: null
+                },
+                needsAttentionExample: {
+                    studentIndex: 4,
+                    studentName: "С. Анужин",
+                    excerpt: "Хоёр морь ноцолдож байна. Ард нь уул, тал харагдаж байна. Өнгө нь бор, шар.",
+                    whyExemplary: "",
+                    whatWasMissing: "Зөвхөн зураг дээр нүдэнд харагдах зүйлсийг товч тоочиж бичсэн бөгөөд бүтээлийн төрөл зүйл, зохиомжийн шийдэл болон уран бүтээлчийн илэрхийлэх гэсэн гол санааг тайлбарлаагүй орхисон.",
+                    teacherAdvice: "Бүтээлийн гол дүр болон арын дэвсгэр өнгийг зөв ажигласан нь сайн эхлэл шүү! Дараагийн удаа 'Зураач яагаад энэ хоёр азаргыг зургийн яг голд байрлуулсан бэ?', 'Энэ зураг чамд ямар мэдрэмж төрүүлж байна вэ?' гэсэн 2 асуултад хариулж бичвэл тэмдэглэл чинь улам гүнзгий болно.",
+                    imageId: null
+                },
+                closingSpeech: "Өнөөдрийн хичээлд Монголын уран зургийн хосгүй үнэт бүтээл болох Г.Одонгийн 'Азарганы ноцолдоон' зургийг шимтэн уншиж, тэмдэглэлээ илгээсэн 8а ангийнхандаа баяр хүргэе! Анги нийтээрээ бүтээлийн төрөл зүйл, дүрслэлийг маш сайн тодорхойлж чадсан бөгөөд ялангуяа М.Өлзийжаргалын зохиомж, өнгөний эрс тэс ялгааг тайлбарласан дүн шинжилгээ онцгой үлгэр жишээ боллоо. Цаашид бүтээл уншихдаа зөвхөн юу харагдаж байгааг бус, зураачийн илэрхийлэх гэсэн сэтгэл хөдлөл, далд утга санааг хамт тайлбарлаж хэвшээрэй.",
+                students: [
+                    { studentName: "М. Өлзийжаргал", readingSummary: "Аж байдлын зураг болохыг тодорхойлж, гурвалжин зохиомж, гэрэл сүүдэр, өнгөний эрс тэс ялгааг оновчтой тайлбарласан.", selfAssessment: "95% (Маш сайн)", participation: "Өндөр", grade: "A", imageId: null },
+                    { studentName: "Б. Тэмүүлэн", readingSummary: "Азаргануудын булчин шөрмөс, хөдөлгөөний эрч хүчийг намрын шаргал талтай харьцуулан гүнзгий дүгнэсэн.", selfAssessment: "90%", participation: "Өндөр", grade: "A", imageId: null },
+                    { studentName: "Г. Бат-Ирээдүй", readingSummary: "Зураач Г.Одонгийн бийрийн хурц таталт нь монгол адууны хийморь, сүр хүчийг илэрхийлснийг баримттай бичсэн.", selfAssessment: "100%", participation: "Өндөр", grade: "A", imageId: null },
+                    { studentName: "Э. Номин-Эрдэнэ", readingSummary: "Бүтээлийн өнгөний зохицол болон адууны дэл сүүлний дүрслэлийг сайн тайлбарласан, утга санааны хэсэг товч.", selfAssessment: "85%", participation: "Дунд", grade: "B", imageId: null },
+                    { studentName: "С. Анужин", readingSummary: "Зөвхөн зураг дээр юу харагдаж байгааг тоочиж бичсэн, зохиомж ба утга санааны тайлбар дутуу.", selfAssessment: "75%", participation: "Сул", grade: "C", imageId: null },
+                    { studentName: "Д. Энхжин", readingSummary: "Дулаан, хүйтэн өнгөний ялгаа болон гэрэл сүүдрийн шийдлийг зөв тодорхойлж, өөрийн үнэлгээг бодитой хийсэн.", selfAssessment: "88%", participation: "Дунд", grade: "B", imageId: null }
+                ]
+            };
+
+            renderDashboard();
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast("Жишээ тайлан амжилттай ачаалагдлаа", "✨");
+        };
+
+        demoBtn.addEventListener('click', loadDemoData);
+    </script>
+</body>
+</html>
